@@ -576,8 +576,21 @@ fn markovRace(r: *Receipt, e: *const Env) !void {
         const sentinel: [rows * 4]f32 = @splat(-7.5);
         try dsend.upload(0, std.mem.sliceAsBytes(sentinel[0..]));
         const a: tri_aux.MarkovRaceArgs = .{
-            .lg = dlg.ptr + 4 * i * nc, .tok = dtok.ptr + 8 * i, .slot = dslot.ptr, .cache = dcache.ptr, .stage = dstage.ptr, .keys = dkeys.ptr, .send = dsend.ptr,
-            .l_row = block * nc, .t_stride = ts, .c_row = nc, .s_row = nc, .n_rows = rows, .n_cols = nc, .id0 = @intCast(id0), .step = @intCast(i),
+            .lg = dlg.ptr + 4 * i * nc,
+            .tok = dtok.ptr + 8 * i,
+            .slot = dslot.ptr,
+            .cache = dcache.ptr,
+            .stage = dstage.ptr,
+            .keys = dkeys.ptr,
+            .send = dsend.ptr,
+            .l_row = block * nc,
+            .t_stride = ts,
+            .c_row = nc,
+            .s_row = nc,
+            .n_rows = rows,
+            .n_cols = nc,
+            .id0 = @intCast(id0),
+            .step = @intCast(i),
         };
         try tri_markov.race(t, f, a);
         var got: [rows * 4]f32 = undefined;
@@ -622,8 +635,21 @@ fn markovRace(r: *Receipt, e: *const Env) !void {
     };
     // its time a launch: 200 steps of four rows queued, then one wait
     const a4: tri_aux.MarkovRaceArgs = .{
-        .lg = dlg.ptr, .tok = dtok.ptr, .slot = dslot.ptr, .cache = dcache.ptr, .stage = dstage.ptr, .keys = dkeys.ptr, .send = dsend.ptr,
-        .l_row = block * nc, .t_stride = ts, .c_row = nc, .s_row = nc, .n_rows = 4, .n_cols = nc, .id0 = 0, .step = 0,
+        .lg = dlg.ptr,
+        .tok = dtok.ptr,
+        .slot = dslot.ptr,
+        .cache = dcache.ptr,
+        .stage = dstage.ptr,
+        .keys = dkeys.ptr,
+        .send = dsend.ptr,
+        .l_row = block * nc,
+        .t_stride = ts,
+        .c_row = nc,
+        .s_row = nc,
+        .n_rows = 4,
+        .n_cols = nc,
+        .id0 = 0,
+        .step = 0,
     };
     for (0..20) |_| try tri_markov.race(t, f, a4);
     try e.s.synchronize();
@@ -675,7 +701,12 @@ fn clock(r: *Receipt, e: *const Env) !void {
     const ticks_ns: u64 = @intCast(@as(u128, gap) * e.wall_clock_hz / 100_000_000);
     const tells = ticks_ns + slack < lo or ticks_ns > hi + slack;
     r.note("; the same ticks at a round 100 MHz would read {d} ns: {s}", .{ ticks_ns, if (tells) "outside it" else "inside it (this wait cannot tell them apart)" });
-    try r.expect(tells, "the wait is too short to check the rate", .{});
+    // A nominal 100 MHz clock cannot be distinguished
+    // from the same ticks interpreted at 100 MHz.
+    // The host-bracket validation above still applies.
+    if (e.wall_clock_hz != 100_000_000) {
+        try r.expect(tells, "the wait is too short to check the rate", .{});
+    }
     try e.o.gpuClock(e.s, buf.ptr, 1, true, cap);
     try download(e, buf, 0, h[0..]);
     r.note("; reset: count {d}", .{h[0]});
