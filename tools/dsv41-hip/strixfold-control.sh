@@ -28,8 +28,8 @@ EOF
 mode_config() {
   case "$1" in
     base) printf '%s\n' "$PRODUCTION_CONF" ;;
-    dma-off) printf '%s\n' "$WORKSPACE/config/strixfold-dma-off-47e71e27.conf" ;;
-    dma-on) printf '%s\n' "$WORKSPACE/config/strixfold-dma-on-47e71e27.conf" ;;
+    dma-off) printf '%s\n' "$WORKSPACE/config/strixfold-1214-dma-off-47e71e27.conf" ;;
+    dma-on) printf '%s\n' "$WORKSPACE/config/strixfold-1214-dma-on-47e71e27.conf" ;;
     *) printf 'Unknown mode: %s (use base, dma-off or dma-on)\n' "$1" >&2; return 2 ;;
   esac
 }
@@ -142,11 +142,14 @@ for mode in ("off", "on"):
             "TF_DS_ENGRAM_PREFETCH": "1",
         })
     flags = " ".join(k + "=" + v for k, v in values.items())
-    cache = "vision-rdma-dmabuf-47e71e27" if enabled else "vision-rdma-legacy-47e71e27"
+    cache = "vision-1214-rdma-dmabuf-47e71e27" if enabled else "vision-1214-rdma-legacy-47e71e27"
     suffix = (
-        "\n\n# strixfold-control.sh: separate config, original model/cache paths preserved.\n"
+        "\n\n# strixfold-control.sh: separate config for DeepSeek-V4.1-Flash-1214, original model/cache paths preserved.\n"
         "DEPLOY_DIR='$HOME/tfp/prefill-optimization/deploy/jmejiaperez-clean-47e71e27'\n"
-        "ENGRAM_DIR='$([ -d /mnt/engram/ds1017-1bae0e10 ] && echo /mnt/engram/ds1017-1bae0e10 || echo \"$HOME/models/tf-port/ds1017-1bae0e10\")'\n"
+        "BUNDLE='$HOME/models/tf-port/inputs-tp2-nixlab1214-307f7d7c'\n"
+        "BUNDLE_SHA256=77ee5b5d70efd3fd4ea54cdc72f849a260a854600497a673817f19c8901286d8\n"
+        "ENGRAM_DIR='$([ -d /mnt/engram/ds1214-1589ebaa ] && echo /mnt/engram/ds1214-1589ebaa || echo \"$HOME/models/tf-port/ds1214-1589ebaa\")'\n"
+        "VISION_DIR='$HOME/models/tf-port/vision-nixlab1214-307f7d7c'\n"
         f"PROMPT_DISK_DIR='$HOME/strixfold-cache/{cache}'\n"
         "COLL_STATS=1\n"
         f"STRIXFOLD_BULK_ENV='{flags}'\n"
@@ -154,7 +157,7 @@ for mode in ("off", "on"):
         'WRAP1="${WRAP1:-} /usr/bin/env -u TF_COLL_BULK_PRODUCER_POLL_FILE -u TF_DS_PREFILL_PRODUCER_TILES_FILE $STRIXFOLD_BULK_ENV"\n'
         "unset STRIXFOLD_BULK_ENV\n"
     )
-    target = directory / f"strixfold-dma-{mode}-47e71e27.conf"
+    target = directory / f"strixfold-1214-dma-{mode}-47e71e27.conf"
     content = source + suffix.encode()
     if target.is_symlink():
         raise SystemExit("Refuse local symlink configuration destination")
@@ -167,10 +170,10 @@ for mode in ("off", "on"):
             f.write(content)
     print(f"Prepared {target} SHA256={hashlib.sha256(content).hexdigest()}")
 PY
-  bash -n "$WORKSPACE/config/strixfold-dma-off-47e71e27.conf" || return
-  bash -n "$WORKSPACE/config/strixfold-dma-on-47e71e27.conf" || return
-  copy_config "$WORKSPACE/config/strixfold-dma-off-47e71e27.conf" || return
-  copy_config "$WORKSPACE/config/strixfold-dma-on-47e71e27.conf" || return
+  bash -n "$WORKSPACE/config/strixfold-1214-dma-off-47e71e27.conf" || return
+  bash -n "$WORKSPACE/config/strixfold-1214-dma-on-47e71e27.conf" || return
+  copy_config "$WORKSPACE/config/strixfold-1214-dma-off-47e71e27.conf" || return
+  copy_config "$WORKSPACE/config/strixfold-1214-dma-on-47e71e27.conf" || return
 }
 
 prepare_mode() {

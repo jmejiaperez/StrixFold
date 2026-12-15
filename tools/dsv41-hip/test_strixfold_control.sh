@@ -41,10 +41,10 @@ CONF
   [[ $(sha256sum "$PRODUCTION_CONF") == "$before" ]]
   for mode in on off; do
     (
-      source "$WORKSPACE/config/strixfold-dma-$mode-47e71e27.conf"
+      source "$WORKSPACE/config/strixfold-1214-dma-$mode-47e71e27.conf"
       [[ $MODEL_METADATA == preserved && $PROMPT_CACHE_GIB == 1 && $PROMPT_DISK_GIB == 256 ]]
       [[ $DEPLOY_DIR == \$HOME/tfp/prefill-optimization/deploy/jmejiaperez-clean-47e71e27 ]]
-      [[ $ENGRAM_DIR == *'/mnt/engram/ds1017-1bae0e10'* ]]
+      [[ $ENGRAM_DIR == *'/mnt/engram/ds1214-1589ebaa'* ]]
       export TF_DS_PREFILL_PRODUCER_TILES_FILE=must-be-removed
       # Execute only the generated env wrapper with a tiny assertion, never an engine.
       if [[ $mode == on ]]; then
@@ -75,10 +75,10 @@ expect_calls() {
   }
 }
 dispatch start dma-on
-expect_calls 'prepare:dma-on up:/unused-workspace/config/strixfold-dma-on-47e71e27.conf status:/unused-workspace/config/strixfold-dma-on-47e71e27.conf'
+expect_calls 'prepare:dma-on up:/unused-workspace/config/strixfold-1214-dma-on-47e71e27.conf status:/unused-workspace/config/strixfold-1214-dma-on-47e71e27.conf'
 calls=()
 dispatch restart dma-off
-expect_calls 'prepare:dma-off down:/previous-mode.conf up:/unused-workspace/config/strixfold-dma-off-47e71e27.conf status:/unused-workspace/config/strixfold-dma-off-47e71e27.conf'
+expect_calls 'prepare:dma-off down:/previous-mode.conf up:/unused-workspace/config/strixfold-1214-dma-off-47e71e27.conf status:/unused-workspace/config/strixfold-1214-dma-off-47e71e27.conf'
 calls=()
 fail_prepare=1
 if dispatch restart dma-on; then exit 1; fi
@@ -92,7 +92,7 @@ calls=()
 fail_down=0
 fail_up=1
 if dispatch start dma-on; then exit 1; fi
-expect_calls 'prepare:dma-on up:/unused-workspace/config/strixfold-dma-on-47e71e27.conf'
+expect_calls 'prepare:dma-on up:/unused-workspace/config/strixfold-1214-dma-on-47e71e27.conf'
 calls=()
 fail_up=0
 dispatch stop
