@@ -28,8 +28,8 @@ EOF
 mode_config() {
   case "$1" in
     base) printf '%s\n' "$PRODUCTION_CONF" ;;
-    dma-off) printf '%s\n' "$WORKSPACE/config/strixfold-dma-off-a02eeddb6e46.conf" ;;
-    dma-on) printf '%s\n' "$WORKSPACE/config/strixfold-dma-on-a02eeddb6e46.conf" ;;
+    dma-off) printf '%s\n' "$WORKSPACE/config/strixfold-dma-off-47e71e27.conf" ;;
+    dma-on) printf '%s\n' "$WORKSPACE/config/strixfold-dma-on-47e71e27.conf" ;;
     *) printf 'Unknown mode: %s (use base, dma-off or dma-on)\n' "$1" >&2; return 2 ;;
   esac
 }
@@ -62,13 +62,13 @@ check_builds() {
   python3 - "$WORKSPACE" "${BASH_SOURCE[0]}" <<'CHECKPY'
 import hashlib,json,subprocess,sys
 from pathlib import Path
-expected='a02eeddb6e468f399644b8d74340007114cbf0a0'
+expected='47e71e275878abbc14cadc4c9cdf1e9a64214d76'
 repo=Path(sys.argv[2]).resolve().parents[2]
 if subprocess.run(['git','-C',str(repo),'diff','--quiet',expected,'HEAD','--','zig']).returncode:
     raise SystemExit('Branch native source differs from its validated binary; build/qualify the change and update the profile pin before starting this branch mode.')
 if subprocess.check_output(['git','-C',str(repo),'status','--porcelain','--','zig'],text=True).strip():
     raise SystemExit('Uncommitted native changes are not in the selected binary; preserve them and qualify a new artifact before advertising this mode.')
-p=Path(sys.argv[1])/'deploy/dma-prefill-opt-r3-a02eeddb6e46'
+p=Path(sys.argv[1])/'deploy/jmejiaperez-clean-47e71e27'
 def inspect(p):
     r=json.loads((p/'DEPLOY.json').read_text())
     if r['commit']!=expected:raise RuntimeError('Tested native identity differs')
@@ -85,7 +85,7 @@ program="import hashlib,json\nfrom pathlib import Path\nexpected="+repr(expected
     files=json.loads((p/'NATIVE-SHA256.json').read_text())
     assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==h for n,h in files.items()),'Remote native integrity failed'
     return dict(commit=r['commit'],files=len(files),manifest_sha256=hashlib.sha256((p/'NATIVE-SHA256.json').read_bytes()).hexdigest())
-print(json.dumps(inspect(Path.home()/'tfp/prefill-optimization/deploy/dma-prefill-opt-r3-a02eeddb6e46')))
+print(json.dumps(inspect(Path.home()/'tfp/prefill-optimization/deploy/jmejiaperez-clean-47e71e27')))
 """
 r=subprocess.run(['ssh','-o','BatchMode=yes','-o','ConnectTimeout=10','node0','python3','-'],input=program,text=True,capture_output=True,check=True,timeout=30)
 assert json.loads(r.stdout)==local,'Native identities differ across hosts'
@@ -142,10 +142,10 @@ for mode in ("off", "on"):
             "TF_DS_ENGRAM_PREFETCH": "1",
         })
     flags = " ".join(k + "=" + v for k, v in values.items())
-    cache = "vision-rdma-dmabuf-a02eeddb6e46" if enabled else "vision-rdma-legacy-a02eeddb6e46"
+    cache = "vision-rdma-dmabuf-47e71e27" if enabled else "vision-rdma-legacy-47e71e27"
     suffix = (
         "\n\n# strixfold-control.sh: separate config, original model/cache paths preserved.\n"
-        "DEPLOY_DIR='$HOME/tfp/prefill-optimization/deploy/dma-prefill-opt-r3-a02eeddb6e46'\n"
+        "DEPLOY_DIR='$HOME/tfp/prefill-optimization/deploy/jmejiaperez-clean-47e71e27'\n"
         "ENGRAM_DIR='$([ -d /mnt/engram/ds1017-1bae0e10 ] && echo /mnt/engram/ds1017-1bae0e10 || echo \"$HOME/models/tf-port/ds1017-1bae0e10\")'\n"
         f"PROMPT_DISK_DIR='$HOME/strixfold-cache/{cache}'\n"
         "COLL_STATS=1\n"
@@ -154,7 +154,7 @@ for mode in ("off", "on"):
         'WRAP1="${WRAP1:-} /usr/bin/env -u TF_COLL_BULK_PRODUCER_POLL_FILE -u TF_DS_PREFILL_PRODUCER_TILES_FILE $STRIXFOLD_BULK_ENV"\n'
         "unset STRIXFOLD_BULK_ENV\n"
     )
-    target = directory / f"strixfold-dma-{mode}-a02eeddb6e46.conf"
+    target = directory / f"strixfold-dma-{mode}-47e71e27.conf"
     content = source + suffix.encode()
     if target.is_symlink():
         raise SystemExit("Refuse local symlink configuration destination")
@@ -167,10 +167,10 @@ for mode in ("off", "on"):
             f.write(content)
     print(f"Prepared {target} SHA256={hashlib.sha256(content).hexdigest()}")
 PY
-  bash -n "$WORKSPACE/config/strixfold-dma-off-a02eeddb6e46.conf" || return
-  bash -n "$WORKSPACE/config/strixfold-dma-on-a02eeddb6e46.conf" || return
-  copy_config "$WORKSPACE/config/strixfold-dma-off-a02eeddb6e46.conf" || return
-  copy_config "$WORKSPACE/config/strixfold-dma-on-a02eeddb6e46.conf" || return
+  bash -n "$WORKSPACE/config/strixfold-dma-off-47e71e27.conf" || return
+  bash -n "$WORKSPACE/config/strixfold-dma-on-47e71e27.conf" || return
+  copy_config "$WORKSPACE/config/strixfold-dma-off-47e71e27.conf" || return
+  copy_config "$WORKSPACE/config/strixfold-dma-on-47e71e27.conf" || return
 }
 
 prepare_mode() {
